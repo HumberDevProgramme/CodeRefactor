@@ -21,7 +21,7 @@ namespace CodeRefactor
         private HashSet<Product> _items = [];//Change to HashSet or Dictionary
         //public void AddItem(Product x) => _items.Add(x); // Change to a generic method
         public event Action<Product>? LowStockDetected;
-        public bool AddItem<T>(T item) where T: Product
+        public bool AddItem<T>(T item) where T : Product
         {
             return _items.Add(item);
         }
@@ -32,7 +32,7 @@ namespace CodeRefactor
         }
         // Renamed to CountByType
         public int CountByType(string type) => _items.Count(product => product.Type == type); // Use pascal casing for method name
-        
+
         public void CheckStock(int Threshold = 10) /// Replace by using eventhandler
         {
             foreach (var item in _items)
@@ -40,7 +40,8 @@ namespace CodeRefactor
                 //Product p = (Product)i;
                 if (item.Quantity < Threshold) // Invoke event
                 {
-                    Console.WriteLine("LOW!!!: " + p.Name + " q=" + p.Qty);
+                    LowStockDetected?.Invoke(item);//Raises event for ALL listener
+                    Console.WriteLine("LOW!!!: " + item.Name + " q=" + item.Quantity);
                 }
             }
         }
