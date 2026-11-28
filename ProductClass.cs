@@ -17,14 +17,14 @@ namespace CodeRefactor
         public required string Name { get; init; }
         public required string Type {  get; init; }
         private double Price {  get; set; }
-        public required int Qty {  get; init; }
+        public required int Quantity {  get; init; }
 
         public Product(string name, string type, double price, int qty)
         {
             Name = name;
             Type = type;
             Price=price;
-            Qty=qty;
+            Quantity=qty;
 
         }
     }
