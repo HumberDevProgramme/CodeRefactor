@@ -34,7 +34,7 @@ namespace CodeRefactor
                 Product p = (Product)i;
                 if (p.Quantity < 10)
                 {
-                    Console.WriteLine("LOW!!!: " + p.Name + " q=" + p.Qty);
+                   // Console.WriteLine("LOW!!!: " + p.Name + " q=" + p.Qty);
                 }
             }
         }
