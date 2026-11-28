@@ -10,11 +10,11 @@ namespace CodeRefactor
     /// Change items ArrayList to HashSet to leverage unique item functionality
     /// Change the AddItem method to a generic method that accepts a reference type Product
     /// Created events to listen and get notifications when an item has been added to the inventory
-    /// Renamed filterByType to CountByType persisting pascal casing, refactored to using lamda functions(express bodied) and ensuring that the method name is aligned with the method function to improve mantainability
+    /// Renamed filterByType to CountByType persisting pascal casing, refactored to using expression-bodied member and lambda expression and ensuring that the method name is aligned with the method function to improve mantainability
     /// Changed parameter name from t to Type for maintainability and readability as it is more descriptive
     /// Added the more descriptive parameter names to the members of the Product constructor for code maintainablity and readability.
-    /// Declared event 
-    /// Renamed checkQty to CheckStock
+    /// Declared event LowStockDetected to track when a product quantity is below 10
+    /// Renamed checkQty to CheckStock and raise event for ALL event listeners
     /// </summary>
     public class InventoryManager
     {
