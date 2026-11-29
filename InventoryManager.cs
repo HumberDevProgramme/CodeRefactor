@@ -15,18 +15,30 @@ namespace CodeRefactor
     /// Added the more descriptive parameter names to the members of the Product constructor for code maintainablity and readability.
     /// Declared event LowStockDetected to track when a product quantity is below 10
     /// Renamed checkQty to CheckStock and raise event for ALL event listeners
+    /// Used the generic method (Add item) for type safety and enforces Open & close Liskov subsitution principle while supporting the Don't repeat yourself principle
+    /// readonly prevent the modifications and enforces encapsulation
     /// </summary>
     public class InventoryManager
     {
-        private HashSet<Product> _items = [];//Change to HashSet or Dictionary
-        //public void AddItem(Product x) => _items.Add(x); // Change to a generic method
+        private readonly List<Product> _items = [];
+        private readonly HashSet<string> _names = [];
         public event Action<Product>? LowStockDetected;
         public bool AddItem<T>(T item) where T : Product
         {
-            return _items.Add(item);
+            if (!_names.Add(item.Name))
+            {
+                return false;
+                
+            }
+            else
+            {
+                _items.Add(item);
+                return true;
+            }
+
         }
 
-        public HashSet<Product> GetItems<T>() // Method signature will change to match the new data type of items
+        public List<Product> GetItems<T>() // Method signature will change to match the new data type of items
         {
             return _items;
         }
@@ -41,9 +53,21 @@ namespace CodeRefactor
                 if (item.Quantity < Threshold) // Invoke event
                 {
                     LowStockDetected?.Invoke(item);//Raises event for ALL listener
-                    Console.WriteLine("LOW!!!: " + item.Name + " q=" + item.Quantity);
+                    
+
                 }
             }
         }
+        //added new method to get all item types in the inventory
+        public List<string> GetTypes<T>(List<Product> Product) // Method signature will change to match the new data type of items
+        {
+            List<string> types = new List<string>();
+            foreach (var item in Product)
+            {
+                types.Add(item.Type);
+            }
+            return types;
+        }
     }
 }
+
