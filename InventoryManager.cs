@@ -1,72 +1,59 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Text;
-using static CodeRefactor.OriginalClass;
 
 namespace CodeRefactor
 {
     /// <summary>
     /// Change items ArrayList to HashSet to leverage unique item functionality
     /// Change the AddItem method to a generic method that accepts a reference type Product
-    /// Created events to listen and get notifications when an item has been added to the inventory
-    /// Renamed filterByType to CountByType persisting pascal casing, refactored to using expression-bodied member and lambda expression and ensuring that the method name is aligned with the method function to improve mantainability
-    /// Changed parameter name from t to Type for maintainability and readability as it is more descriptive
-    /// Added the more descriptive parameter names to the members of the Product constructor for code maintainablity and readability.
-    /// Declared event LowStockDetected to track when a product quantity is below 10
+    /// Renamed filterByType to CountItems persisting pascalcasing. 
+    /// CountItems - Added CountItems(Func<Product, bool>) so callers can pass any condition as a lambda instead of needing a separate hardcoded method for each criterion in the future.
+    /// CountItems is now an expression-bodied method that accepts a Func<Product, bool> delegate. Callers pass lambda expressions such as p => p.Type == "Electronics" to define the condition.
+    /// Declared event LowStockDetected to track when a product quantity is below the threshold passed in
+    /// Declared second event, DuplicateRejected to listen for rejected product items
     /// Renamed checkQty to CheckStock and raise event for ALL event listeners
-    /// Used the generic method (Add item) for type safety and enforces Open & close Liskov subsitution principle while supporting the Don't repeat yourself principle
-    /// readonly prevent the modifications and enforces encapsulation
+    /// Changed Add item to a generic method to allow type safety and to enforces Open/Close, Liskov subsitution and the Don't Repeat Yourself principles
+    /// _items and _names - readonly prevents modifications and enforces encapsulation
+    /// Replaced GetItems(), which exposed the internal list, with a read-only Items property so callers can read the inventory but cannot modify it directly.
+    /// I used AsReadOnly() so that Items cannot be cast back to List<Product>, which keeps all modifications going through AddItem and its validation and not Add();
+    /// Replaced the hardcoded 10 in CheckStock with a threshold parameter, defined as a named constant in Main, so the low-stock limit is explicit and can be changed without editing the inventory manager class
     /// </summary>
+
     public class InventoryManager
     {
         private readonly List<Product> _items = [];
-        private readonly HashSet<string> _names = [];
-        public event Action<Product>? LowStockDetected;
+        private readonly HashSet<string> _names = new(StringComparer.OrdinalIgnoreCase);//Case Insensitive
+        public event Action<Product, int>? LowStockDetected; //passes threshold to subscriber(s)
+        public event Action<Product>? DuplicateRejected;
         public bool AddItem<T>(T item) where T : Product
         {
+            ArgumentNullException.ThrowIfNull(item);
+
+            if (item is not { Quantity: >= 0, Price: >= 0 })   // pattern matching
+                return false;
             if (!_names.Add(item.Name))
             {
+                DuplicateRejected?.Invoke(item);               // second event firing
                 return false;
-                
             }
-            else
-            {
-                _items.Add(item);
-                return true;
-            }
-
+            _items.Add(item);
+            return true;
         }
 
-        public List<Product> GetItems<T>() // Method signature will change to match the new data type of items
-        {
-            return _items;
-        }
-        // Renamed to CountByType
-        public int CountByType(string type) => _items.Count(product => product.Type == type); // Use pascal casing for method name
+        public IReadOnlyList<Product> Items => _items.AsReadOnly(); // Replaces GetItem()
+        
+        public int CountItems(Func<Product, bool> predicate) => _items.Count(predicate); // Use PascalCase for method name and Renamed to CountItems
 
-        public void CheckStock(int Threshold = 10) /// Replace by using eventhandler
+        public void CheckStock(int threshold) // Replace by using eventhandler
         {
             foreach (var item in _items)
             {
                 //Product p = (Product)i;
-                if (item.Quantity < Threshold) // Invoke event
+                if (item.Quantity < threshold) // Invoke event
                 {
-                    LowStockDetected?.Invoke(item);//Raises event for ALL listener
-                    
-
+                    LowStockDetected?.Invoke(item,threshold);//Raises event for ALL listener
                 }
             }
-        }
-        //added new method to get all item types in the inventory
-        public List<string> GetTypes<T>(List<Product> Product) // Method signature will change to match the new data type of items
-        {
-            List<string> types = new List<string>();
-            foreach (var item in Product)
-            {
-                types.Add(item.Type);
-            }
-            return types;
         }
     }
 }
