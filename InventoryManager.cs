@@ -9,10 +9,11 @@ namespace CodeRefactor
     /// Renamed filterByType to CountItems persisting pascalcasing. 
     /// CountItems - Added CountItems(Func<Product, bool>) so callers can pass any condition as a lambda instead of needing a separate hardcoded method for each criterion in the future.
     /// CountItems is now an expression-bodied method that accepts a Func<Product, bool> delegate. Callers pass lambda expressions such as p => p.Type == "Electronics" to define the condition.
+    /// CountItems(Func<Product, bool>) and the events follow the Open/Closed principle: new conditions and new subscribers can be added without modifying InventoryManager. Because AddItem accepts T : Product, a derived record can be used anywhere a Product is expected, in line with Liskov substitution
     /// Declared event LowStockDetected to track when a product quantity is below the threshold passed in
     /// Declared second event, DuplicateRejected to track for rejected product items
     /// Renamed checkQty to CheckStock and raise event for ALL event listeners
-    /// Changed Add item to a generic method to allow type safety and to enforces Open/Close, Liskov subsitution and the Don't Repeat Yourself principles
+    /// Changed Add item to a generic method to allow type safety
     /// _items and _names - readonly prevents modifications and enforces encapsulation
     /// Replaced GetItems(), which exposed the internal list, with a read-only Items property so callers can read the inventory but cannot modify it directly.
     /// I used AsReadOnly() so that Items cannot be cast back to List<Product>, which keeps all modifications going through AddItem and its validation and not Add();

@@ -35,12 +35,15 @@ public class Program
         //Console.WriteLine("Firing Low Stock Event Message...\n");
         manager.AddItem(new Product { Name = "Mouse", Type = "Electronics", Price = 20.0m, Quantity = 40 });
         manager.AddItem(new Product { Name = "Mouse", Type = "Electronics", Price = 20.0m, Quantity = 40 });// Will not be added to inventory because duplicate product Name i.e. Mouse
-        
+
         // Display current inventory quantity for all product types instead of only 1 because if the end users want a different type the Developer would have to modify the code
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("Inventory Stock Listing\n");
+        Console.ResetColor();
         foreach (var productType in manager.Items.Select(p => p.Type).Distinct())
         {
             int count = manager.CountItems(p => p.Type == productType);
-            Console.WriteLine($"{productType} Product Type has {count} items in the inventory\n");
+            Console.WriteLine($"{productType} Product Type has {count} item(s) in the inventory\n");
         }
 
         Console.ForegroundColor = ConsoleColor.DarkYellow;
