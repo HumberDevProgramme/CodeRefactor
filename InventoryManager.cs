@@ -10,7 +10,7 @@ namespace CodeRefactor
     /// CountItems - Added CountItems(Func<Product, bool>) so callers can pass any condition as a lambda instead of needing a separate hardcoded method for each criterion in the future.
     /// CountItems is now an expression-bodied method that accepts a Func<Product, bool> delegate. Callers pass lambda expressions such as p => p.Type == "Electronics" to define the condition.
     /// Declared event LowStockDetected to track when a product quantity is below the threshold passed in
-    /// Declared second event, DuplicateRejected to listen for rejected product items
+    /// Declared second event, DuplicateRejected to track for rejected product items
     /// Renamed checkQty to CheckStock and raise event for ALL event listeners
     /// Changed Add item to a generic method to allow type safety and to enforces Open/Close, Liskov subsitution and the Don't Repeat Yourself principles
     /// _items and _names - readonly prevents modifications and enforces encapsulation

@@ -21,11 +21,18 @@ public class Program
         var manager = new InventoryManager();
 
         // Event Listeners - subscription
+        
         manager.LowStockDetected += (item,threshold) => Console.WriteLine($"LOW!!:  {item.Name} Quantity =  {item.Quantity} is below threshold {threshold} \n");
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Firing duplicate item Event Message...\n");
+        Console.ResetColor();
+        
         manager.DuplicateRejected += item => Console.WriteLine($"REJECTED : {item.Name} already exists in Inventory. Please update it instead !\n");
 
         manager.AddItem(new Product { Name = "Milk", Type = "Food", Price = 5.0m, Quantity = 8 });
+        
         manager.AddItem(new Product { Name = "Laptop", Type = "Electronics", Price = 900.0m, Quantity = 2 });
+        //Console.WriteLine("Firing Low Stock Event Message...\n");
         manager.AddItem(new Product { Name = "Mouse", Type = "Electronics", Price = 20.0m, Quantity = 40 });
         manager.AddItem(new Product { Name = "Mouse", Type = "Electronics", Price = 20.0m, Quantity = 40 });// Will not be added to inventory because duplicate product Name i.e. Mouse
         
@@ -35,8 +42,15 @@ public class Program
             int count = manager.CountItems(p => p.Type == productType);
             Console.WriteLine($"{productType} Product Type has {count} items in the inventory\n");
         }
-        
+
+        Console.ForegroundColor = ConsoleColor.DarkYellow;
+        Console.WriteLine("Firing Low Stock Event Message...\n");
+        Console.ResetColor();
         manager.CheckStock(LowStockThreshold);
+        Console.ForegroundColor = ConsoleColor.DarkYellow;
+        Console.WriteLine("Firing Low Stock Event Message for different threshold value...\n");
+        Console.ResetColor();
         manager.CheckStock(6);// Laptop - Only 2 in inventory
+       
     }
 }
